@@ -3,8 +3,8 @@ name: Propagate LoopFollow master builder
 on:
   workflow_dispatch:
     inputs:
-      target_repositories:
-        description: Newline-separated owner/repository names matching the LoopFollow profile
+      patch_command:
+        description: "Target command, for example patch:fx2-t1d/LoopFollow"
         required: true
         type: string
 
@@ -34,5 +34,5 @@ jobs:
       - name: Open pull requests
         env:
           GH_TOKEN: ${{ secrets.GH_PAT }}
-          TARGET_REPOSITORIES: ${{ inputs.target_repositories }}
+          PATCH_COMMAND: ${{ inputs.patch_command }}
         run: python3 scripts/propagate_builder.py --source "$RUNNER_TEMP/LoopFollow"

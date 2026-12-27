@@ -71,6 +71,13 @@ def parse_targets(value):
     return targets
 
 
+def parse_command(value):
+    match = re.fullmatch(r"patch:([A-Za-z0-9-]+/[A-Za-z0-9._-]+)", value.strip())
+    if not match:
+        raise PatcherError("Enter a command in the form patch:owner/repository.")
+    return match.group(1)
+
+
 def validate_profile(repository):
     """Return compatibility errors for the LoopFollow browser-build footprint."""
     errors = []
@@ -280,6 +287,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, type=Path, help="Checkout of T1MFS/LoopFollow.")
     parser.add_argument(
+        "--command",
+        help="Target command, in the form patch:owner/repository (defaults to PATCH_COMMAND).",
+    )
+    parser.add_argument(
         "--targets",
         default="",
         help="Newline-separated owner/repository targets (defaults to TARGET_REPOSITORIES).",
@@ -287,7 +298,11 @@ def main():
     args = parser.parse_args()
 
     try:
-        targets = parse_targets(args.targets or os.environ.get("TARGET_REPOSITORIES", ""))
+        command = args.command or os.environ.get("PATCH_COMMAND", "")
+        targets_value = args.targets or os.environ.get("TARGET_REPOSITORIES", "")
+        if command and targets_value:
+            raise PatcherError("Supply either a patch command or target repositories, not both.")
+        targets = [parse_command(command)] if command else parse_targets(targets_value)
         validate_source(args.source)
         failures = []
         for repository in targets:

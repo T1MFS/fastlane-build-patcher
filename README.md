@@ -30,12 +30,11 @@ instead of receiving a likely-broken builder.
 ## Run it
 
 Use **Actions → Propagate LoopFollow master builder → Run workflow** in this
-repository. Enter one `owner/repository` target per line. The workflow uses the
-current default branch of `T1MFS/LoopFollow` as its source and processes each
-target independently. Incompatible targets are
-reported as errors; compatible targets receive a pull request. If a patcher
-pull request is already open for a target, the run reports it instead of
-creating a duplicate.
+repository. In the input field, enter `patch:owner/repository`, for example
+`patch:fx2-t1d/LoopFollow`. The workflow uses the current default branch of
+`T1MFS/LoopFollow` as its source. Incompatible targets are reported as errors;
+compatible targets receive a pull request. If a patcher pull request is already
+open for the target, the run reports it instead of creating a duplicate.
 
 The workflow authenticates cross-repository clone, branch push, and pull
 request operations with the `GH_PAT` repository secret. Configure that token

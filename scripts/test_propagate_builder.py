@@ -8,6 +8,7 @@ from propagate_builder import (
     REQUIRED_LANES,
     REQUIRED_WORKFLOWS,
     PatcherError,
+    parse_command,
     parse_targets,
     replace_final_build_job,
     synchronize_files,
@@ -64,6 +65,14 @@ def make_profile(root, workflow_text):
 
 
 class ParseTargetsTests(unittest.TestCase):
+    def test_accepts_single_patch_command(self):
+        self.assertEqual(parse_command(" patch:fx2-t1d/Loop_Follow "), "fx2-t1d/Loop_Follow")
+
+    def test_rejects_malformed_or_multiple_patch_commands(self):
+        for value in ("fx2-t1d/LoopFollow", "patch:fx2-t1d/LoopFollow\npatch:other/app", "patch:../app"):
+            with self.subTest(value=value), self.assertRaises(PatcherError):
+                parse_command(value)
+
     def test_accepts_unique_repository_lines(self):
         self.assertEqual(
             parse_targets("T1MFS/LoopFollow_Second\n\n# ignored\nT1MFS/LoopFollow_Third"),
