@@ -1,0 +1,38 @@
+name: Propagate LoopFollow master builder
+
+on:
+  workflow_dispatch:
+    inputs:
+      patch_command:
+        description: "Target command, for example patch:fx2-t1d/LoopFollow"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: propagate-loopfollow-builder
+  cancel-in-progress: false
+
+jobs:
+  propagate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out patcher
+        uses: actions/checkout@v5
+
+      - name: Check out current LoopFollow builder
+        run: git clone --depth 1 https://github.com/T1MFS/LoopFollow.git "$RUNNER_TEMP/LoopFollow"
+
+      - name: Configure GitHub CLI Git credentials
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: gh auth setup-git
+
+      - name: Open pull requests
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+          PATCH_COMMAND: ${{ inputs.patch_command }}
+        run: python3 scripts/propagate_builder.py --source "$RUNNER_TEMP/LoopFollow"
